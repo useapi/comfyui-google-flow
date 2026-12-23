@@ -18,12 +18,13 @@ from .useapi_flow.client import SYNC_TIMEOUT, SUBMIT_TIMEOUT, Client, UseapiErro
 CATEGORY = "useapi.net/Google Flow"
 
 # Active models only (catalog lifecycle.status == "active"); retiring models are not offered.
-IMAGE_MODELS = ["nano-banana-2-lite", "nano-banana-2", "nano-banana-pro"]
+IMAGE_MODELS = ["nano-banana-2-lite", "nano-banana-2", "nano-banana-3"]
+RETIRED_IMAGE_MODELS = {"nano-banana-pro": "nano-banana-3"}  # retired December 22, 2026; saved workflows keep working
 IMAGE_ASPECTS = ["16:9", "4:3", "1:1", "3:4", "9:16", "auto"]  # auto = the first reference image's shape
 VIDEO_MODELS = ["veo-3.1-lite", "omni-flash-1.2"]
 VEO_LITE_DURATIONS = (4, 6, 8)
 UPSCALE_RESOLUTIONS = ["1080p", "4K", "720p"]
-MAX_REFERENCES = 10  # images: reference_1..reference_10
+MAX_REFERENCES = {"nano-banana-3": 14}  # images: reference_1..reference_N, 10 on every other model
 MAX_SEED = 2**31 - 1
 
 EMAIL_TIP = "Google account connected at useapi.net. Leave empty to let useapi.net pick one."
@@ -159,7 +160,7 @@ class GoogleFlowImage:
     """Nano Banana images on your own Google AI plan, through Google Flow."""
 
     DESCRIPTION = (
-        "Make images with Nano Banana 2 Lite, Nano Banana 2.1 or Nano Banana Pro in Google Flow, on your own Google AI plan, "
+        "Make images with Nano Banana 2 Lite, Nano Banana 2.1 or Nano Banana 3 in Google Flow, on your own Google AI plan, "
         "through the useapi.net API. Optional reference images edit or guide the result."
     )
     CATEGORY = CATEGORY
@@ -179,10 +180,17 @@ class GoogleFlowImage:
                 "seed": ("INT", {"default": 0, "min": 0, "max": MAX_SEED, "control_after_generate": True}),
             },
             "optional": {
-                "reference_images": ("IMAGE", {"tooltip": "Up to 10 images (a batch). Each is uploaded to the Google account first."}),
+                "reference_images": ("IMAGE", {"tooltip": "Up to 10 images (a batch), 14 with nano-banana-3. Each is uploaded to the Google account first."}),
                 "email": ("STRING", {"default": "", "tooltip": EMAIL_TIP}),
             },
         }
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, model):
+        """Taking `model` here replaces ComfyUI's own list check, so a workflow saved with a retired model still runs."""
+        if model in IMAGE_MODELS or model in RETIRED_IMAGE_MODELS:
+            return True
+        return f"Unknown model {model!r}. Pick one of: {', '.join(IMAGE_MODELS)}."
 
     def generate(self, prompt, model, aspect_ratio, count, seed, reference_images=None, email=""):
         return _run(lambda: self._generate(prompt, model, aspect_ratio, count, seed, reference_images, email))
@@ -192,12 +200,14 @@ class GoogleFlowImage:
             raise UseapiError("The prompt is empty.")
         if aspect_ratio == "auto" and reference_images is None:
             raise UseapiError("aspect_ratio 'auto' takes the first reference image's shape: connect reference_images or pick a ratio.")
+        model = RETIRED_IMAGE_MODELS.get(model, model)
         client = _client()
         email = email.strip() or None
         body: dict[str, Any] = {"prompt": prompt, "model": model, "aspectRatio": aspect_ratio, "count": count, "seed": seed}
         if reference_images is not None:
-            if reference_images.shape[0] > MAX_REFERENCES:
-                raise UseapiError(f"Give at most {MAX_REFERENCES} reference images (got {reference_images.shape[0]}).")
+            max_references = MAX_REFERENCES.get(model, 10)
+            if reference_images.shape[0] > max_references:
+                raise UseapiError(f"{model} takes at most {max_references} reference images (got {reference_images.shape[0]}).")
             for n, frame in enumerate(reference_images, 1):
                 _check_interrupt()
                 ref, email = client.upload(_tensor_to_png(frame), "image/png", email)

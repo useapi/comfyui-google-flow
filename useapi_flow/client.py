@@ -19,7 +19,7 @@ from urllib.parse import quote, urlsplit
 
 import requests
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 BASE_URL = "https://api.useapi.net/v1/google-flow"
 USER_AGENT = f"useapi-comfyui/{VERSION}"
 MEDIA_HOST = "flow-content.google"

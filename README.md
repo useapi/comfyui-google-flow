@@ -14,7 +14,7 @@ Step-by-step tutorial: [Veo 3.1 and Nano Banana in ComfyUI](https://useapi.net/d
 
 | Node | What it does |
 |---|---|
-| **Google Flow Image (Nano Banana)** | Text to image, or edit with up to 10 reference images. Models: Nano Banana 2 Lite, Nano Banana 2.1 (`nano-banana-2`), Nano Banana Pro. 1 to 4 images per run, 5 aspect ratios or `auto` (the first reference's shape), seed. Outputs an IMAGE batch and the Google Flow media ids. |
+| **Google Flow Image (Nano Banana)** | Text to image, or edit with up to 10 reference images (14 with Nano Banana 3). Models: Nano Banana 2 Lite, Nano Banana 2.1 (`nano-banana-2`), Nano Banana 3. 1 to 4 images per run, 5 aspect ratios or `auto` (the first reference's shape), seed. Outputs an IMAGE batch and the Google Flow media ids. |
 | **Google Flow Video (Veo 3.1 Lite, Omni 1.2 Flash)** | Text to video, or start from an image and optionally end on one. Landscape or portrait. Veo 3.1 Lite: 720p, 8 s (4 and 6 s on Google AI Ultra). Omni 1.2 Flash: 360p or 720p, 3 to 15 s (above 10 s on a paid plan). Outputs a VIDEO, the media id and the saved MP4 path. |
 | **Google Flow Upscale Video (720p, 1080p, 4K)** | Upscales a Google Flow video of up to 15 s (720p is for 360p clips). 720p and 1080p need a paid Google AI plan (Plus, Pro or Ultra); 4K needs Google AI Ultra. Connect `media_id` from the video node. |
 
@@ -58,6 +58,7 @@ In ComfyUI open **Templates** and search `google-flow`, load them from [`example
 
 - Each `email` field is optional. Leave it empty and useapi.net picks one of your connected Google accounts. Images you
   pass in are uploaded to that account first, because a generation can only use media from its own account.
+- Google retired Nano Banana Pro on December 22, 2026. A workflow saved with it still runs, on Nano Banana 3.
 - The video `seed` is not sent to Google. Change it (or set it to randomize) to queue a new take with the same settings.
 - Cancel in ComfyUI stops a video or upscale node while it waits for the result (not during the upload or the
   submit request). A job already started at Google keeps running there.
