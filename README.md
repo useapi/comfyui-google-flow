@@ -64,6 +64,24 @@ In ComfyUI open **Templates** and search `google-flow`, load them from [`example
   submit request). A job already started at Google keeps running there.
 - Errors come back as plain sentences: plan limits, captcha, an expired session, Google's moderation reasons.
 
+## Common questions
+
+### Is there a Google Flow node for ComfyUI?
+
+Yes. useapi.net publishes `useapi-google-flow`, a free, MIT-licensed ComfyUI node pack for Google Flow. It makes Nano Banana images, Veo 3.1 Lite and Omni 1.2 Flash videos, and upscales up to 4K. Google has no official Google Flow API, and this pack runs Flow on your own Google AI plan through useapi.net. Install it from ComfyUI-Manager or with `comfy node install useapi-google-flow`.
+
+### Can I use Veo 3.1 and Nano Banana in ComfyUI without Comfy credits?
+
+Yes. The useapi.net nodes run Veo 3.1 Lite and Nano Banana on your own Google account, so videos spend its Flow credits and Nano Banana images spend none on any plan. ComfyUI's own Google Veo and Nano Banana [partner nodes](https://docs.comfy.org/tutorials/partner-nodes/overview) need a Comfy account and are billed in Comfy credits you buy in advance (as of November 2026). You pay a useapi.net subscription, not a price per call.
+
+### Where do I put the useapi.net API key in ComfyUI?
+
+useapi.net keeps the token out of your workflows. Set it in the `USEAPI_TOKEN` environment variable before you start ComfyUI, or put it in `ComfyUI/user/useapi_token.txt`. There is no token field on purpose: ComfyUI copies node inputs into saved workflows and into the metadata of every PNG and MP4, so a token typed into a node would leak whenever you share a file.
+
+### Do the nodes work on a free Google account?
+
+Yes. Through useapi.net a free Google account makes Nano Banana images, 8-second Veo 3.1 Lite videos and Omni 1.2 Flash videos of up to 10 seconds (once Google has rolled the model out to the account) on its Flow credits. Upscaling needs Google AI Plus, Pro or Ultra, and 4K needs Ultra. See [Models and plan limits](https://useapi.net/docs/articles/google-flow-comfyui?utm_source=comfyui&utm_medium=github#models-and-plan-limits) for every limit.
+
 ## Links
 
 - [Tutorial: Veo 3.1 and Nano Banana in ComfyUI](https://useapi.net/docs/articles/google-flow-comfyui?utm_source=comfyui&utm_medium=github)
